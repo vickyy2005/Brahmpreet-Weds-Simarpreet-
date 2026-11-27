@@ -184,3 +184,93 @@ footer{background:linear-gradient(to bottom,var(--paper) 0,#d8c2a8 38px,#ad8772 
 .wish-navigation{display:flex;gap:24px;align-items:center;justify-content:center;margin-top:24px;color:#783c38;font:11px 'DM Sans',sans-serif;letter-spacing:3px}
 .wish-navigation button{width:44px;height:44px;border:0;background:transparent;color:#783c38;font:25px 'EB Garamond',serif;cursor:pointer}.wish-navigation button:disabled{opacity:.3;cursor:default}.wish-navigation button:focus-visible{outline:1px solid #783c38;outline-offset:2px}.wishes-empty{font-style:italic;color:#806d50}.button:disabled{opacity:.65;cursor:wait}
 @media(max-width:480px){#saved-wishes{padding:0 10px;margin-top:38px}#saved-wishes .guest-wish{padding:22px 23px;min-height:260px}#saved-wishes .guest-wish p{font-size:19px}#saved-wishes .guest-wish cite{font-size:29px}}
+
+
+/* --- FIX OVERFLOW & ALIGNMENT FOR BRAHMPREET & SIMARPREET --- */
+.gate {
+  padding: clamp(20px, 5vh, 60px) clamp(16px, 4vw, 36px) !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+.gate-inner {
+  width: 100% !important;
+  max-width: 580px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+  padding: 0 10px !important;
+}
+
+.gate h2 {
+  font-family: 'Pinyon Script', cursive !important;
+  font-size: clamp(48px, 12vw, 88px) !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0 !important;
+  color: #63372f !important;
+  margin: 0 0 16px !important;
+  text-align: center !important;
+  text-shadow: 0 1px 0 #f7e9cd70 !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+.gate h2 span {
+  display: inline-block !important;
+  max-width: 100% !important;
+  padding: 0 8px !important;
+}
+
+.gate h2 i {
+  display: block !important;
+  font-family: 'Bodoni Moda', serif !important;
+  font-style: italic !important;
+  font-size: clamp(22px, 4.8vw, 34px) !important;
+  line-height: 1.2 !important;
+  margin: 4px 0 8px !important;
+  color: #937349 !important;
+}
+
+.hero h1 {
+  font-family: 'Pinyon Script', cursive !important;
+  font-size: clamp(50px, 12.5vw, 98px) !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0 !important;
+  color: #55312b !important;
+  margin: 20px 0 16px !important;
+  text-align: center !important;
+}
+
+.hero h1 span {
+  display: inline-block !important;
+  max-width: 100% !important;
+  padding: 0 8px !important;
+}
+
+.hero h1 i {
+  display: block !important;
+  font-family: 'Bodoni Moda', serif !important;
+  font-style: italic !important;
+  font-size: clamp(24px, 5.2vw, 38px) !important;
+  line-height: 1.2 !important;
+  margin: 4px 0 8px !important;
+  color: #8b6845 !important;
+}
+
+.couple h3 {
+  font-family: 'Pinyon Script', cursive !important;
+  font-size: clamp(46px, 11vw, 72px) !important;
+  line-height: 1.08 !important;
+  padding: 0 8px !important;
+}
+
+@media (max-width: 380px) {
+  .gate h2 {
+    font-size: 44px !important;
+  }
+  .hero h1 {
+    font-size: 46px !important;
+  }
+  .couple h3 {
+    font-size: 42px !important;
+  }
+}

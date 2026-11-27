@@ -98,9 +98,9 @@ Right-click `index.html` in VS Code and select **"Open with Live Server"**.
 ### 3. WhatsApp RSVP Phone Number (`app.js`)
 - Open `app.js` and locate line 124:
   ```javascript
-  const url = 'https://wa.me/935633433?text=' + encodeURIComponent(message);
+  const url = 'https://wa.me/91+91 93563343333?text=' + encodeURIComponent(message);
   ```
-  Replace `935633433` with your phone number (including country code, digits only).
+  Replace `+91 9356334333` with your phone number (including country code, digits only).
 
 ### 4. Photos (`assets/`)
 - Replace `moment-1.jpg` through `moment-9.jpg` (or `moment-1-new.png` / `moment-7-new.png`) with your own high-resolution couple photos.

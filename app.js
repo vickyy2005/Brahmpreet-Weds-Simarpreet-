@@ -121,7 +121,7 @@ $('#rsvp-form').onsubmit=e=>{
   });
  }
  const message=lines.join('\n');
- const url='https://wa.me/935633433?text='+encodeURIComponent(message);
+ const url='https://wa.me/919356334333?text='+encodeURIComponent(message);
  $('#rsvp-status').replaceChildren(document.createTextNode('Tap Send in WhatsApp to deliver your RSVP. '));
  const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open WhatsApp';$('#rsvp-status').append(link);
  window.open(url,'_blank','noopener');
