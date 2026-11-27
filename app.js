@@ -18,7 +18,7 @@ function gallery(){
     const i=(index-3+7)%7,b=document.createElement('button');
     b.className='photo';b.dataset.photo=String(i);b.style.setProperty('--print-tilt',`${tilts[i]}deg`);
     b.setAttribute('aria-label',`Open photograph ${i+1}: ${captions[i]}`);
-    const img=new Image();img.src=`assets/moment-${i+1}.jpg`;img.alt=`Simarpreet and Brahmpreet — ${captions[i]}`;img.draggable=false;img.width=500;img.height=500;
+    const img=new Image();img.src=`assets/moment-${i+1}.jpg`;img.alt=`Brahmpreet and Simarpreet — ${captions[i]}`;img.draggable=false;img.width=500;img.height=500;
     const caption=document.createElement('span');caption.textContent=captions[i];b.append(img,caption);
     b.onclick=()=>{$('#lightbox img').src=img.src;$('#lightbox img').alt=img.alt;$('#lightbox-caption').textContent=caption.textContent;$('#lightbox').showModal()};track.append(b);
   }
@@ -109,7 +109,7 @@ $('#rsvp-form').onsubmit=e=>{
  const count=Number(guest.value);if(!Number.isInteger(count)||count<1||count>20)return;
  try{store.set('vintage-rsvp',{name,guests:count,events})}catch{}
  const attending=!events.includes('Unable to attend');
- const lines=['Wedding RSVP — Simarpreet & Brahmpreet','','Guest name: '+name,'Attendance: '+(attending?'Attending':'Unable to attend'),'Number of guests: '+(attending?count:0)];
+ const lines=['Wedding RSVP — Brahmpreet & Simarpreet','','Guest name: '+name,'Attendance: '+(attending?'Attending':'Unable to attend'),'Number of guests: '+(attending?count:0)];
  if(attending){
   lines.push('','Events attending:');
   document.querySelectorAll('#celebrations article.event').forEach(card=>{
