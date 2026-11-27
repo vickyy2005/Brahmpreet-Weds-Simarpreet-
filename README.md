@@ -41,7 +41,7 @@ A complete, high-fidelity heirloom digital wedding invitation website cloned fro
 │   ├── event-reception-v3.png
 │   ├── moment-1-new.png         # Gallery photos
 │   ├── moment-7-new.png
-│   └── moment-1.jpg ~ moment-6.jpg # Photos for the interactive gallery carousel
+│   └── moment-1.jpg ~ moment-7.jpg # Photos for the interactive gallery carousel
 └── _tools/               # Automation scripts used for asset extraction & testing
 ```
 
@@ -72,7 +72,7 @@ Right-click `index.html` in VS Code and select **"Open with Live Server"**.
 
 1. **Gate Entry Screen**: Vintage curtain gate with "Tap to begin" button that triggers background music and unfolds the invitation with falling flower petals.
 2. **Background Audio Player**: Persistent floating toggle (`♫ Music on / Music off`) linked to `assets/wedding-song.mp3`.
-3. **Photo Gallery Carousel**: 6-photo interactive slider with vintage tilt rotations, slide counter, and lightbox modal.
+3. **Photo Gallery Carousel**: 7-photo interactive slider with vintage tilt rotations, slide counter, and lightbox modal.
 4. **Interactive Scratch Card**: HTML5 Canvas scratch keepsake with paper texture (`assets/scratch-paper.png`). Scratch with mouse/touch or tap "Or tap to reveal" to reveal the wedding date accompanied by a petal burst.
 5. **3D Flip Countdown Timer**: Real-time flip clock counting down days, hours, minutes, and seconds to the wedding moment.
 6. **Itinerary / Celebration Cards**: Detailed multi-event schedule with date, time, program, and venue with Google Maps integration.
