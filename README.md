@@ -81,7 +81,7 @@ Right-click `index.html` in VS Code and select **"Open with Live Server"**.
 
 ---
 
-## ✏️ Customization Guide (For Brahmpreet & Simarpreet)
+## ✏️ Customization Guide (For Simarpreet & Brahmpreet)
 
 ### 1. Couple Names & Families (`index.html`)
 - Open `index.html` and search for:
