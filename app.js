@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);document.body.classList.add('locked');
 const audio=$('#audio');async function playMusic(){try{await audio.play();$('#music').setAttribute('aria-label','Pause background music');$('#music span').textContent='Music on'}catch{$('#music span').textContent='Music off'}}
-$('#begin').onclick=()=>{$('#gate').classList.add('closed');$('#gate').inert=true;document.body.classList.remove('locked');$('.hero h1').focus({preventScroll:true});playMusic();startAutoSlide()};
+$('#begin').onclick=()=>{$('#gate').classList.add('closed');$('#gate').inert=true;document.body.classList.remove('locked');$('.hero h1').focus({preventScroll:true});playMusic();startAutoScroll()};
 $('#music').onclick=()=>{if(audio.paused)playMusic();else{audio.pause();$('#music').setAttribute('aria-label','Play background music');$('#music span').textContent='Music off'}};
 const captions=['Where it all began','A moment, just us','Where our hearts meet','Together is a beautiful place','Under the city lights','Our everyday kind of magic','A lifetime of celebrations'];let photo=0;
 const track=$('.gallery-track'),mobileGallery=matchMedia('(max-width:600px)');
@@ -8,9 +8,10 @@ let position=3,sliding=false,galleryAnimation=null;
 const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
 function galleryX(index=position){const visible=mobileGallery.matches?1:3;return -(index-(visible-1)/2)*$('.gallery').clientWidth/visible}
 function updateGallery(){
-  photo=(position-3+7)%7;
+  const center=Math.round(position);
+  photo=((center-3)%7+7)%7;
   $('#photo-count').textContent=`${String(photo+1).padStart(2,'0')} / 07`;
-  [...track.children].forEach((card,index)=>{const visible=Math.abs(index-position)<=(mobileGallery.matches?0:1);card.tabIndex=visible?0:-1;card.setAttribute('aria-hidden',String(!visible))});
+  [...track.children].forEach((card,index)=>{const visible=Math.abs(index-center)<=(mobileGallery.matches?0:1);card.tabIndex=visible?0:-1;card.setAttribute('aria-hidden',String(!visible))});
 }
 function gallery(){
   const tilts=[-1.2,.8,-.6,1.1,-.9,.7,-.5];
@@ -20,40 +21,47 @@ function gallery(){
     b.setAttribute('aria-label',`Open photograph ${i+1}: ${captions[i]}`);
     const img=new Image();img.src=`assets/moment-${i+1}.jpg`;img.alt=`Brahmpreet and Simarpreet — ${captions[i]}`;img.draggable=false;img.width=500;img.height=500;
     const caption=document.createElement('span');caption.textContent=captions[i];b.append(img,caption);
-    b.onclick=()=>{stopAutoSlide();$('#lightbox img').src=img.src;$('#lightbox img').alt=img.alt;$('#lightbox-caption').textContent=caption.textContent;$('#lightbox').showModal()};track.append(b);
+    b.onclick=()=>{stopAutoScroll();$('#lightbox img').src=img.src;$('#lightbox img').alt=img.alt;$('#lightbox-caption').textContent=caption.textContent;$('#lightbox').showModal()};track.append(b);
   }
   track.style.transform=`translate3d(${galleryX()}px,0,0)`;updateGallery();
 }
 function finishSlide(next){
-  position=next;if(position<3)position+=7;if(position>9)position-=7;
+  position=next;while(position<3)position+=7;while(position>=10)position-=7;
   track.style.transform=`translate3d(${galleryX()}px,0,0)`;
   if(galleryAnimation){galleryAnimation.cancel();galleryAnimation=null}
-  sliding=false;$('#prev').disabled=$('#next').disabled=false;updateGallery();
+  sliding=false;$('#prev').disabled=$('#next').disabled=false;updateGallery();startAutoScroll();
 }
 function slide(direction){
-  if(sliding)return;sliding=true;$('#prev').disabled=$('#next').disabled=true;
-  const next=position+direction;
+  if(sliding)return;sliding=true;stopAutoScroll();$('#prev').disabled=$('#next').disabled=true;
+  const next=Math.round(position)+direction;
   if(reducedMotion.matches){finishSlide(next);return}
-  galleryAnimation=track.animate([{transform:`translate3d(${galleryX()}px,0,0)`},{transform:`translate3d(${galleryX(next)}px,0,0)`}],{duration:850,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
+  galleryAnimation=track.animate([{transform:`translate3d(${galleryX()}px,0,0)`},{transform:`translate3d(${galleryX(next)}px,0,0)`}],{duration:650,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
   galleryAnimation.finished.then(()=>finishSlide(next)).catch(()=>{});
 }
-$('#prev').onclick=()=>{slide(-1);startAutoSlide()};$('#next').onclick=()=>{slide(1);startAutoSlide()};
-let autoSlideTimer=null,galleryHovered=false,galleryFocused=false,momentsVisible=true;
-function canAutoSlide(){return !reducedMotion.matches&&!document.hidden&&!document.body.classList.contains('locked')&&!$('#lightbox').open&&!galleryHovered&&!galleryFocused&&momentsVisible}
-function stopAutoSlide(){clearInterval(autoSlideTimer);autoSlideTimer=null}
-function startAutoSlide(){stopAutoSlide();if(!canAutoSlide())return;autoSlideTimer=setInterval(()=>{if(canAutoSlide()&&!sliding)slide(1)},3500)}
-const galleryEl=$('.gallery'),controlsEl=$('.gallery-controls');
-[galleryEl,controlsEl].forEach(el=>{
-  el.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;galleryHovered=true;stopAutoSlide()});
-  el.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;galleryHovered=false;startAutoSlide()});
-  el.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(':focus-visible')){galleryFocused=true;stopAutoSlide()}});
-  el.addEventListener('focusout',()=>{galleryFocused=Boolean((galleryEl.contains(document.activeElement)||controlsEl.contains(document.activeElement))&&document.activeElement.matches&&document.activeElement.matches(':focus-visible'));if(!galleryFocused)startAutoSlide()});
-});
-if('IntersectionObserver' in window){new IntersectionObserver(entries=>{momentsVisible=entries[0].isIntersecting;if(momentsVisible)startAutoSlide();else stopAutoSlide()},{threshold:0.2}).observe($('#moments'))}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAutoSlide();else startAutoSlide()});
-reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)stopAutoSlide();else startAutoSlide()});
-new ResizeObserver(()=>{if(sliding)finishSlide(position);else{track.style.transform=`translate3d(${galleryX()}px,0,0)`;updateGallery()}}).observe(galleryEl);
-$('#close-photo').onclick=()=>$('#lightbox').close();$('#lightbox').onclick=e=>{if(e.target===$('#lightbox'))$('#lightbox').close()};$('#lightbox').addEventListener('close',startAutoSlide);gallery();
+$('#prev').onclick=()=>slide(-1);$('#next').onclick=()=>slide(1);
+let autoRaf=null,lastAutoTime=0,momentsVisible=true;
+function canAutoScroll(){return !reducedMotion.matches&&!document.hidden&&!document.body.classList.contains('locked')&&!$('#lightbox').open&&!sliding&&momentsVisible}
+function stopAutoScroll(){if(autoRaf){cancelAnimationFrame(autoRaf);autoRaf=null}lastAutoTime=0}
+function stepAutoScroll(now){
+  if(!canAutoScroll()){autoRaf=null;lastAutoTime=0;return}
+  if(lastAutoTime){
+    const dt=Math.min((now-lastAutoTime)/1000,0.1);
+    position+=dt*0.28;
+    if(position>=10)position-=7;
+    track.style.transform=`translate3d(${galleryX(position)}px,0,0)`;
+    const nextPhoto=((Math.round(position)-3)%7+7)%7;
+    if(nextPhoto!==photo)updateGallery();
+  }
+  lastAutoTime=now;
+  autoRaf=requestAnimationFrame(stepAutoScroll);
+}
+function startAutoScroll(){if(autoRaf||!canAutoScroll())return;lastAutoTime=0;autoRaf=requestAnimationFrame(stepAutoScroll)}
+const galleryEl=$('.gallery');
+if('IntersectionObserver' in window){new IntersectionObserver(entries=>{momentsVisible=entries[0].isIntersecting;if(momentsVisible)startAutoScroll();else stopAutoScroll()},{threshold:0.05}).observe($('#moments'))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAutoScroll();else startAutoScroll()});
+reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)stopAutoScroll();else startAutoScroll()});
+new ResizeObserver(()=>{if(sliding)finishSlide(Math.round(position));else{track.style.transform=`translate3d(${galleryX()}px,0,0)`;updateGallery()}}).observe(galleryEl);
+$('#close-photo').onclick=()=>$('#lightbox').close();$('#lightbox').onclick=e=>{if(e.target===$('#lightbox'))$('#lightbox').close()};$('#lightbox').addEventListener('close',startAutoScroll);gallery();
 
 // Scratch away the actual paper layer; the only content below it is the date.
 const canvas=$('#scratch'),ctx=canvas.getContext('2d',{willReadFrequently:true});
