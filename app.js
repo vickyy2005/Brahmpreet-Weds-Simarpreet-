@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);document.body.classList.add('locked');
 const audio=$('#audio');async function playMusic(){try{await audio.play();$('#music').setAttribute('aria-label','Pause background music');$('#music span').textContent='Music on'}catch{$('#music span').textContent='Music off'}}
-$('#begin').onclick=()=>{$('#gate').classList.add('closed');$('#gate').inert=true;document.body.classList.remove('locked');$('.hero h1').focus({preventScroll:true});playMusic()};
+$('#begin').onclick=()=>{$('#gate').classList.add('closed');$('#gate').inert=true;document.body.classList.remove('locked');$('.hero h1').focus({preventScroll:true});playMusic();const r=$('#moments').getBoundingClientRect();momentsVisible=r.top<innerHeight&&r.bottom>0;if(momentsVisible)startAutoScroll(1200)};
 $('#music').onclick=()=>{if(audio.paused)playMusic();else{audio.pause();$('#music').setAttribute('aria-label','Play background music');$('#music span').textContent='Music off'}};
 const captions=['Where it all began','A moment, just us','Where our hearts meet','Together is a beautiful place','Under the city lights','Our everyday kind of magic','A lifetime of celebrations'];let photo=0;
 const track=$('.gallery-track'),mobileGallery=matchMedia('(max-width:600px)');
@@ -38,9 +38,9 @@ function slide(direction){
   galleryAnimation.finished.then(()=>finishSlide(next)).catch(()=>{});
 }
 $('#prev').onclick=()=>slide(-1);$('#next').onclick=()=>slide(1);
-let autoRaf=null,lastAutoTime=0;
-function canAutoScroll(){return !document.hidden&&!$('#lightbox').open&&!sliding}
-function stopAutoScroll(){if(autoRaf){cancelAnimationFrame(autoRaf);autoRaf=null}lastAutoTime=0}
+let autoRaf=null,lastAutoTime=0,autoDelayTimer=null,momentsVisible=!('IntersectionObserver' in window);
+function canAutoScroll(){return !document.hidden&&!document.body.classList.contains('locked')&&!$('#lightbox').open&&!sliding&&momentsVisible}
+function stopAutoScroll(){clearTimeout(autoDelayTimer);autoDelayTimer=null;if(autoRaf){cancelAnimationFrame(autoRaf);autoRaf=null}lastAutoTime=0}
 function stepAutoScroll(now){
   if(!canAutoScroll()){autoRaf=null;lastAutoTime=0;return}
   if(lastAutoTime){
@@ -54,11 +54,17 @@ function stepAutoScroll(now){
   lastAutoTime=now;
   autoRaf=requestAnimationFrame(stepAutoScroll);
 }
-function startAutoScroll(){if(autoRaf||!canAutoScroll())return;lastAutoTime=0;autoRaf=requestAnimationFrame(stepAutoScroll)}
+function startAutoScroll(delay=0){
+  if(autoRaf||!canAutoScroll())return;
+  clearTimeout(autoDelayTimer);autoDelayTimer=null;
+  if(delay>0){autoDelayTimer=setTimeout(()=>{autoDelayTimer=null;if(!autoRaf&&canAutoScroll()){lastAutoTime=0;autoRaf=requestAnimationFrame(stepAutoScroll)}},delay);return}
+  lastAutoTime=0;autoRaf=requestAnimationFrame(stepAutoScroll);
+}
 const galleryEl=$('.gallery');
+if('IntersectionObserver' in window){new IntersectionObserver(entries=>{momentsVisible=entries[0].isIntersecting;if(momentsVisible)startAutoScroll(1200);else stopAutoScroll()},{threshold:0.15}).observe($('#moments'))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAutoScroll();else startAutoScroll()});
 new ResizeObserver(()=>{if(sliding)finishSlide(Math.round(position));else{track.style.transform=`translate3d(${galleryX()}px,0,0)`;updateGallery()}}).observe(galleryEl);
-$('#close-photo').onclick=()=>$('#lightbox').close();$('#lightbox').onclick=e=>{if(e.target===$('#lightbox'))$('#lightbox').close()};$('#lightbox').addEventListener('close',startAutoScroll);gallery();startAutoScroll();
+$('#close-photo').onclick=()=>$('#lightbox').close();$('#lightbox').onclick=e=>{if(e.target===$('#lightbox'))$('#lightbox').close()};$('#lightbox').addEventListener('close',()=>startAutoScroll());gallery();
 
 // Scratch away the actual paper layer; the only content below it is the date.
 const canvas=$('#scratch'),ctx=canvas.getContext('2d',{willReadFrequently:true});
