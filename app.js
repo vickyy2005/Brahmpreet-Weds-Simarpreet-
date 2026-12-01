@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);document.body.classList.add('locked');
 const audio=$('#audio');async function playMusic(){try{await audio.play();$('#music').setAttribute('aria-label','Pause background music');$('#music span').textContent='Music on'}catch{$('#music span').textContent='Music off'}}
-$('#begin').onclick=()=>{$('#gate').classList.add('closed');$('#gate').inert=true;document.body.classList.remove('locked');$('.hero h1').focus({preventScroll:true});playMusic();startAutoScroll()};
+$('#begin').onclick=()=>{$('#gate').classList.add('closed');$('#gate').inert=true;document.body.classList.remove('locked');$('.hero h1').focus({preventScroll:true});playMusic()};
 $('#music').onclick=()=>{if(audio.paused)playMusic();else{audio.pause();$('#music').setAttribute('aria-label','Play background music');$('#music span').textContent='Music off'}};
 const captions=['Where it all began','A moment, just us','Where our hearts meet','Together is a beautiful place','Under the city lights','Our everyday kind of magic','A lifetime of celebrations'];let photo=0;
 const track=$('.gallery-track'),mobileGallery=matchMedia('(max-width:600px)');
@@ -34,19 +34,18 @@ function finishSlide(next){
 function slide(direction){
   if(sliding)return;sliding=true;stopAutoScroll();$('#prev').disabled=$('#next').disabled=true;
   const next=Math.round(position)+direction;
-  if(reducedMotion.matches){finishSlide(next);return}
   galleryAnimation=track.animate([{transform:`translate3d(${galleryX()}px,0,0)`},{transform:`translate3d(${galleryX(next)}px,0,0)`}],{duration:650,easing:'cubic-bezier(.22,.61,.36,1)',fill:'forwards'});
   galleryAnimation.finished.then(()=>finishSlide(next)).catch(()=>{});
 }
 $('#prev').onclick=()=>slide(-1);$('#next').onclick=()=>slide(1);
-let autoRaf=null,lastAutoTime=0,momentsVisible=true;
-function canAutoScroll(){return !reducedMotion.matches&&!document.hidden&&!document.body.classList.contains('locked')&&!$('#lightbox').open&&!sliding&&momentsVisible}
+let autoRaf=null,lastAutoTime=0;
+function canAutoScroll(){return !document.hidden&&!$('#lightbox').open&&!sliding}
 function stopAutoScroll(){if(autoRaf){cancelAnimationFrame(autoRaf);autoRaf=null}lastAutoTime=0}
 function stepAutoScroll(now){
   if(!canAutoScroll()){autoRaf=null;lastAutoTime=0;return}
   if(lastAutoTime){
     const dt=Math.min((now-lastAutoTime)/1000,0.1);
-    position+=dt*0.28;
+    position+=dt*0.3;
     if(position>=10)position-=7;
     track.style.transform=`translate3d(${galleryX(position)}px,0,0)`;
     const nextPhoto=((Math.round(position)-3)%7+7)%7;
@@ -57,11 +56,9 @@ function stepAutoScroll(now){
 }
 function startAutoScroll(){if(autoRaf||!canAutoScroll())return;lastAutoTime=0;autoRaf=requestAnimationFrame(stepAutoScroll)}
 const galleryEl=$('.gallery');
-if('IntersectionObserver' in window){new IntersectionObserver(entries=>{momentsVisible=entries[0].isIntersecting;if(momentsVisible)startAutoScroll();else stopAutoScroll()},{threshold:0.05}).observe($('#moments'))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAutoScroll();else startAutoScroll()});
-reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches)stopAutoScroll();else startAutoScroll()});
 new ResizeObserver(()=>{if(sliding)finishSlide(Math.round(position));else{track.style.transform=`translate3d(${galleryX()}px,0,0)`;updateGallery()}}).observe(galleryEl);
-$('#close-photo').onclick=()=>$('#lightbox').close();$('#lightbox').onclick=e=>{if(e.target===$('#lightbox'))$('#lightbox').close()};$('#lightbox').addEventListener('close',startAutoScroll);gallery();
+$('#close-photo').onclick=()=>$('#lightbox').close();$('#lightbox').onclick=e=>{if(e.target===$('#lightbox'))$('#lightbox').close()};$('#lightbox').addEventListener('close',startAutoScroll);gallery();startAutoScroll();
 
 // Scratch away the actual paper layer; the only content below it is the date.
 const canvas=$('#scratch'),ctx=canvas.getContext('2d',{willReadFrequently:true});
